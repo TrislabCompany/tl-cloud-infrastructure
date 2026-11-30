@@ -70,7 +70,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
       key: ${{ matrix.key || '' }}

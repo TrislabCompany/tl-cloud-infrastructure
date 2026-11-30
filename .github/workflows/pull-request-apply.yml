@@ -116,7 +116,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
     secrets: inherit
@@ -135,7 +135,7 @@ jobs:
       id-token: write
       pull-requests: write
       actions: read
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-apply.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-apply.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
     secrets: inherit
@@ -155,7 +155,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
       key: ${{ matrix.key }}
@@ -174,7 +174,7 @@ jobs:
       id-token: write
       pull-requests: write
       actions: read
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-apply.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-apply.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
       key: ${{ matrix.key }}
@@ -195,7 +195,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
     secrets: inherit
@@ -213,7 +213,7 @@ jobs:
       id-token: write
       pull-requests: write
       actions: read
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-apply.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-apply.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
     secrets: inherit
@@ -233,7 +233,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
     secrets: inherit
@@ -252,7 +252,7 @@ jobs:
       id-token: write
       pull-requests: write
       actions: read
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-apply.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-apply.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
     secrets: inherit
@@ -270,7 +270,7 @@ jobs:
       contents: read
       id-token: write
       pull-requests: write
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-plan.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
     secrets: inherit
@@ -288,7 +288,7 @@ jobs:
       id-token: write
       pull-requests: write
       actions: read
-    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-apply.yml@main
+    uses: TrislabCompany/tl-cloud-infrastructure/.github/workflows/shared-apply.yml@2f0292b22cde3114dbfa4b61b9e9969b0ab04c72 # main
     with:
       root: ${{ matrix.root }}
     secrets: inherit
