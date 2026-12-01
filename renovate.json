@@ -17,6 +17,12 @@
   ],
   "packageRules": [
     {
+      "description": "This repository's own reusable workflows stay at @main: the pipeline identities trust only the OIDC subject job_workflow_ref ...@refs/heads/main (platform/azure/identity/pipeline-identities.tf), so a SHA pin makes every Azure sign-in fail. check-pins.py exempts them.",
+      "matchManagers": ["github-actions"],
+      "matchPackageNames": ["TrislabCompany/tl-cloud-infrastructure"],
+      "enabled": false
+    },
+    {
       "description": "OpenTofu itself and the providers of every root, in one PR.",
       "matchManagers": ["terraform"],
       "matchDepTypes": ["provider", "required_provider"],
