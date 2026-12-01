@@ -40,6 +40,12 @@ resource "cloudflare_worker" "this" {
 
   observability = { enabled = true }
   subdomain     = { enabled = false, previews_enabled = false }
+
+  # wrangler deploy tags the Worker with its environment and service
+  # (cf:environment=…, cf:service=…). They belong to wrangler, not to this root.
+  lifecycle {
+    ignore_changes = [tags]
+  }
 }
 
 # Cloudflare attaches a Custom Domain only to a Worker that has a deployment.
