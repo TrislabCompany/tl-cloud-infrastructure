@@ -2,12 +2,21 @@
 # Installs a pinned release of a CLI the workflows use, after checking its
 # SHA-256 against the release's checksum file (08 section 3, Tool versions).
 #
-#   install-tool.sh conftest|trivy|actionlint|ruff <version>
+#   install-tool.sh opentofu|conftest|trivy|actionlint|ruff <version>
 set -euo pipefail
 tool=$1 version=$2
+# The version builds the download URL, and .opentofu-version comes from the PR.
+if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+  echo "::error::$tool version '$version' is not X.Y.Z. Fix the version."
+  exit 2
+fi
 # The binary's path inside the archive, and how many leading folders to strip.
 member=$tool strip=0
 case "$tool" in
+  opentofu)
+    base="https://github.com/opentofu/opentofu/releases/download/v$version"
+    asset="tofu_${version}_linux_amd64.tar.gz" sums="tofu_${version}_SHA256SUMS"
+    member=tofu ;;
   conftest)
     base="https://github.com/open-policy-agent/conftest/releases/download/v$version"
     asset="conftest_${version}_Linux_x86_64.tar.gz" sums=checksums.txt ;;
