@@ -1,6 +1,6 @@
 # The records juskoski.si held at domenca.com before Cloudflare; the web names
-# are proxied. The site is on Trislab's hosting 212.44.101.122
-# (cPanel). The mail moved from the hosting to Migadu.
+# are proxied. The site and its mail are on Trislab's hosting 212.44.101.122
+# (cPanel). Migadu runs next to the hosting's mail until the cutover.
 
 # The site and the hosting.
 apex: { name: juskoski.si, type: A, content: 212.44.101.122, proxied: true }
@@ -10,26 +10,34 @@ cpanel: { name: cpanel.juskoski.si, type: A, content: 212.44.101.122, proxied: t
 whm: { name: whm.juskoski.si, type: A, content: 212.44.101.122, proxied: true }
 webdisk: { name: webdisk.juskoski.si, type: A, content: 212.44.101.122 }
 
-# The old mailboxes on the hosting, kept while their mail is copied to Migadu.
+# Mail on the hosting.
+mx: { name: juskoski.si, type: MX, priority: 0, content: mail.juskoski.si }
 mail: { name: mail.juskoski.si, type: A, content: 212.44.101.122 }
 webmail: { name: webmail.juskoski.si, type: A, content: 212.44.101.122, proxied: true }
+spf: { name: juskoski.si, type: TXT, content: "v=spf1 ip4:212.44.113.26 +a +mx +ip4:212.44.101.122 +include:_spf.controlpanel.si include:spf.migadu.com ~all" }
+dmarc: { name: _dmarc.juskoski.si, type: TXT, content: "v=DMARC1; p=none" }
+dkim-default: { name: default._domainkey.juskoski.si, type: TXT, content: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArO75QHxTwJ/hPr5TbLyKRBzw7NQg7K6nKlFGSMb9f46iTbRXM4T8/hMqo6HeB1Vh1LFkUKLvc30uC7gbpZjCxhgjQWe2CoaU9sBsBJBaNEpSg6ThDtQequHMgGHe2pDq/3FrreJ19H5tC/clEp2cZLdcG7JTbMFf7h6GnF6JalI4yH9T2hzYca+UMYDt8DplJlCB7Bm6jtNon1NVX12fJvoGMeg9IqFLgAvsQtC0Z8f1W2cIh+1uszPjq8jM0p8lbcUKJ9be5AfT9O+skFcJ6HB1lSVcBVJJSmQd+7p2eXHbrtm5MEBEMQxt/4evzythAIBZkvrziaEy1rnFvtRhkwIDAQAB;" }
 
-# Mail on Migadu. The verification record stays for as long as the domain is
-# on Migadu. key1-3 are DKIM and ARC keys: one signs, two are for Migadu's
-# rotation.
+# Mail client set-up and groupware (cPanel).
+autodiscover: { name: autodiscover.juskoski.si, type: A, content: 212.44.101.122, proxied: true }
+autoconfig: { name: autoconfig.juskoski.si, type: A, content: 212.44.101.122, proxied: true }
+cpcalendars: { name: cpcalendars.juskoski.si, type: A, content: 212.44.101.122 }
+cpcontacts: { name: cpcontacts.juskoski.si, type: A, content: 212.44.101.122 }
+srv-autodiscover: { name: _autodiscover._tcp.juskoski.si, type: SRV, priority: 0, data: { weight: 0, port: 443, target: cpanelemaildiscovery.cpanel.net } }
+srv-caldavs: { name: _caldavs._tcp.juskoski.si, type: SRV, priority: 0, data: { weight: 0, port: 2080, target: cpcalendars.juskoski.si } }
+srv-carddavs: { name: _carddavs._tcp.juskoski.si, type: SRV, priority: 0, data: { weight: 0, port: 2080, target: cpcontacts.juskoski.si } }
+
+# Mail on Migadu, next to the hosting's until the cutover: the hosting stays the
+# MX, Migadu is verified and may send. The verification record stays for as
+# long as the domain is on Migadu. key1-3 are DKIM and ARC keys: one signs, two
+# are for Migadu's rotation.
 migadu-verify: { name: juskoski.si, type: TXT, content: "hosted-email-verify=pmvakkim" }
-mx: { name: juskoski.si, type: MX, priority: 10, content: aspmx1.migadu.com }
-mx-2: { name: juskoski.si, type: MX, priority: 20, content: aspmx2.migadu.com }
-spf: { name: juskoski.si, type: TXT, content: "v=spf1 include:spf.migadu.com -all" }
 dkim-key1: { name: key1._domainkey.juskoski.si, type: CNAME, content: key1.juskoski.si._domainkey.migadu.com }
 dkim-key2: { name: key2._domainkey.juskoski.si, type: CNAME, content: key2.juskoski.si._domainkey.migadu.com }
 dkim-key3: { name: key3._domainkey.juskoski.si, type: CNAME, content: key3.juskoski.si._domainkey.migadu.com }
-dmarc: { name: _dmarc.juskoski.si, type: TXT, content: "v=DMARC1; p=quarantine;" }
 
-# Mail client set-up (Migadu): Thunderbird's autoconfig, Outlook's
-# autodiscover and the generic service records.
-autoconfig: { name: autoconfig.juskoski.si, type: CNAME, content: autoconfig.migadu.com }
-srv-autodiscover: { name: _autodiscover._tcp.juskoski.si, type: SRV, priority: 0, data: { weight: 1, port: 443, target: autodiscover.migadu.com } }
+# Mail client set-up (Migadu). autoconfig and _autodiscover stay with cPanel
+# until the cutover: a name can point to only one of them.
 srv-submissions: { name: _submissions._tcp.juskoski.si, type: SRV, priority: 0, data: { weight: 1, port: 465, target: smtp.migadu.com } }
 srv-imaps: { name: _imaps._tcp.juskoski.si, type: SRV, priority: 0, data: { weight: 1, port: 993, target: imap.migadu.com } }
 srv-pop3s: { name: _pop3s._tcp.juskoski.si, type: SRV, priority: 0, data: { weight: 1, port: 995, target: pop.migadu.com } }

@@ -1,6 +1,6 @@
 # The records trislab.com held at domenca.com before Cloudflare (10-roadmap.md
 # section 8, PR 1); the web names are proxied. 212.44.101.122 is the hosting,
-# and mail goes to Google Workspace.
+# and mail goes to Google Workspace, with Migadu next to it until the cutover.
 
 # The corporate site is the production of the Pages site
 # trislab-website-corporate-site: its apex record comes from pages in
@@ -13,13 +13,16 @@ mail: { name: mail.trislab.com, type: A, content: 212.44.101.122 }
 ftp: { name: ftp.trislab.com, type: A, content: 212.44.101.122 }
 cpanel: { name: cpanel.trislab.com, type: A, content: 212.44.101.122, proxied: true }
 
-# Mail: Google Workspace.
+# Mail: Google Workspace, the MX until the cutover to Migadu. SPF also lets the
+# hosting (the old sites' forms) and Migadu send. No a or mx: the apex is Pages,
+# and the Google include covers Google; each would also cost a DNS lookup of
+# SPF's 10.
 gmail-aspmx: { name: trislab.com, type: MX, priority: 1, content: aspmx.l.google.com }
 gmail-alt1: { name: trislab.com, type: MX, priority: 5, content: alt1.aspmx.l.google.com }
 gmail-alt2: { name: trislab.com, type: MX, priority: 5, content: alt2.aspmx.l.google.com }
 gmail-alt3: { name: trislab.com, type: MX, priority: 10, content: alt3.aspmx.l.google.com }
 gmail-alt4: { name: trislab.com, type: MX, priority: 10, content: alt4.aspmx.l.google.com }
-spf-google: { name: trislab.com, type: TXT, content: "v=spf1 ip4:212.44.113.26 +a +mx +ip4:212.44.101.122 +include:_spf.controlpanel.si include:_spf.google.com ~all" }
+spf-google: { name: trislab.com, type: TXT, content: "v=spf1 ip4:212.44.113.26 ip4:212.44.101.122 include:_spf.controlpanel.si include:_spf.google.com include:spf.migadu.com ~all" }
 google: { name: trislab.com, type: TXT, content: "google-site-verification=QMOfBUlTpiaIN6yJyECqbzYPp6LNiOrFqS8T1Ly3ju0" }
 # DMARC reports go to Cloudflare DMARC Management (Email > DMARC Management).
 dmarc: { name: _dmarc.trislab.com, type: TXT, content: "v=DMARC1; p=none; rua=mailto:f0d1df99a39440f79f83550f9da12e49@dmarc-reports.cloudflare.net;" }
@@ -33,3 +36,20 @@ send-spf: { name: send.trislab.com, type: TXT, content: "v=spf1 include:amazonse
 # Resend's return path of trislab.com: SPF and bounces. Not mail.trislab.com,
 # which is the hosting's mail server.
 bounce: { name: bounce.trislab.com, type: CNAME, content: send.forge.rmta.net }
+
+# Mail on Migadu, next to Google Workspace until the cutover: Google stays the
+# MX, Migadu is verified and may send. The verification record stays for as
+# long as the domain is on Migadu. key1-3 are DKIM and ARC keys: one signs, two
+# are for Migadu's rotation.
+migadu-verify: { name: trislab.com, type: TXT, content: "hosted-email-verify=qvp7rgcd" }
+dkim-key1: { name: key1._domainkey.trislab.com, type: CNAME, content: key1.trislab.com._domainkey.migadu.com }
+dkim-key2: { name: key2._domainkey.trislab.com, type: CNAME, content: key2.trislab.com._domainkey.migadu.com }
+dkim-key3: { name: key3._domainkey.trislab.com, type: CNAME, content: key3.trislab.com._domainkey.migadu.com }
+
+# Mail client set-up (Migadu): Thunderbird's autoconfig, Outlook's
+# autodiscover and the generic service records.
+autoconfig: { name: autoconfig.trislab.com, type: CNAME, content: autoconfig.migadu.com }
+srv-autodiscover: { name: _autodiscover._tcp.trislab.com, type: SRV, priority: 0, data: { weight: 1, port: 443, target: autodiscover.migadu.com } }
+srv-submissions: { name: _submissions._tcp.trislab.com, type: SRV, priority: 0, data: { weight: 1, port: 465, target: smtp.migadu.com } }
+srv-imaps: { name: _imaps._tcp.trislab.com, type: SRV, priority: 0, data: { weight: 1, port: 993, target: imap.migadu.com } }
+srv-pop3s: { name: _pop3s._tcp.trislab.com, type: SRV, priority: 0, data: { weight: 1, port: 995, target: pop.migadu.com } }
