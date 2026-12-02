@@ -2,7 +2,8 @@
 # (ns33/ns34.neoserv.si), checked against ns33.neoserv.si and cleaned up. The
 # site has moved from NeoServ's web hosting 152.89.234.70 to Pages. The mail
 # stays on NeoServ's mail server 152.89.235.115 (eh3.neoserv.si), which has its
-# own certificates for mail and webmail. The hosting's names are DNS-only.
+# own certificates for mail and webmail, with Migadu next to it until the
+# cutover. The hosting's names are DNS-only.
 #
 # Not copied from NeoServ:
 # - whm and webdisk: WHM isn't open to a shared-hosting account, and WebDisk
@@ -32,10 +33,27 @@ cpanel: { name: cpanel.astragroup.si, type: A, content: 152.89.234.70 }
 mx: { name: astragroup.si, type: MX, priority: 0, content: mail.astragroup.si }
 mail: { name: mail.astragroup.si, type: A, content: 152.89.235.115 }
 webmail: { name: webmail.astragroup.si, type: A, content: 152.89.235.115 }
-spf: { name: astragroup.si, type: TXT, content: "v=spf1 include:_spf.mail-neoserv.si ~all" }
+spf: { name: astragroup.si, type: TXT, content: "v=spf1 include:_spf.mail-neoserv.si include:spf.migadu.com ~all" }
 dmarc: { name: _dmarc.astragroup.si, type: TXT, content: "v=DMARC1; p=none" }
 dkim-default: { name: default._domainkey.astragroup.si, type: TXT, content: "v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAzecAciDosdeH2jBbpS7b0+LYPfn8oPWNRXFeBI5st1WSIubLIacsFRSgRy0u7S3p4h7Q++1HkZ9nfrJyDMtXXFAy64xiunbixslWZmQGEoTMuXjUmAzKCm+QF7HNKVH15iYODQXzVHAlLLBvv+1kJQ2z9ypHkvwnWEISuGlR4+uIuu5SD+nzu9e1VS0uE8Mv3IbI4ScNIwuXAi4uT2C0SxKzjpvjE27oooAjkgwJA3Jy60OeqP3FC3I3t1PAp47N8kLlkGj7iUjszf87EwyQpoxilxetLu/Ph6rvrmpzMeLEmWyZhsriHTLSeIl6Vgczm4+3bfn4VGj2jHx595m0GwIDAQAB;" }
 
 # Calendars and contacts (cPanel groupware) on the mail server.
 cpcalendars: { name: cpcalendars.astragroup.si, type: A, content: 152.89.235.115 }
 cpcontacts: { name: cpcontacts.astragroup.si, type: A, content: 152.89.235.115 }
+
+# Mail on Migadu, next to NeoServ until the cutover: NeoServ stays the MX,
+# Migadu is verified and may send. The verification record stays for as long as
+# the domain is on Migadu. key1-3 are DKIM and ARC keys: one signs, two are for
+# Migadu's rotation.
+migadu-verify: { name: astragroup.si, type: TXT, content: "hosted-email-verify=pdy9lolk" }
+dkim-key1: { name: key1._domainkey.astragroup.si, type: CNAME, content: key1.astragroup.si._domainkey.migadu.com }
+dkim-key2: { name: key2._domainkey.astragroup.si, type: CNAME, content: key2.astragroup.si._domainkey.migadu.com }
+dkim-key3: { name: key3._domainkey.astragroup.si, type: CNAME, content: key3.astragroup.si._domainkey.migadu.com }
+
+# Mail client set-up (Migadu): Thunderbird's autoconfig, Outlook's
+# autodiscover and the generic service records.
+autoconfig: { name: autoconfig.astragroup.si, type: CNAME, content: autoconfig.migadu.com }
+srv-autodiscover: { name: _autodiscover._tcp.astragroup.si, type: SRV, priority: 0, data: { weight: 1, port: 443, target: autodiscover.migadu.com } }
+srv-submissions: { name: _submissions._tcp.astragroup.si, type: SRV, priority: 0, data: { weight: 1, port: 465, target: smtp.migadu.com } }
+srv-imaps: { name: _imaps._tcp.astragroup.si, type: SRV, priority: 0, data: { weight: 1, port: 993, target: imap.migadu.com } }
+srv-pop3s: { name: _pop3s._tcp.astragroup.si, type: SRV, priority: 0, data: { weight: 1, port: 995, target: pop.migadu.com } }

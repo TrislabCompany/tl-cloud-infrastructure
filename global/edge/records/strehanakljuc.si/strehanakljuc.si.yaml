@@ -1,5 +1,26 @@
-# The records of strehanakljuc.si, a new zone with no site or mail yet. The site will be
+# The records of strehanakljuc.si, a new zone with no site yet. Its mail is on
+# Migadu. The site will be
 # the production of the Pages site astragroup-website-strehanakljuc: at the cutover its
 # apex record comes from catalog/products.yaml (pages.tf). Until then www only
 # carries the redirect to strehanakljuc.si in catalog/domains.yaml (ADR 0057).
 www: { name: www.strehanakljuc.si, type: CNAME, content: strehanakljuc.si, proxied: true }
+
+# Mail on Migadu. The verification record stays for as long as the domain is
+# on Migadu. key1-3 are DKIM and ARC keys: one signs, two are for Migadu's
+# rotation.
+migadu-verify: { name: strehanakljuc.si, type: TXT, content: "hosted-email-verify=e1mpzaur" }
+mx: { name: strehanakljuc.si, type: MX, priority: 10, content: aspmx1.migadu.com }
+mx-2: { name: strehanakljuc.si, type: MX, priority: 20, content: aspmx2.migadu.com }
+spf: { name: strehanakljuc.si, type: TXT, content: "v=spf1 include:spf.migadu.com -all" }
+dkim-key1: { name: key1._domainkey.strehanakljuc.si, type: CNAME, content: key1.strehanakljuc.si._domainkey.migadu.com }
+dkim-key2: { name: key2._domainkey.strehanakljuc.si, type: CNAME, content: key2.strehanakljuc.si._domainkey.migadu.com }
+dkim-key3: { name: key3._domainkey.strehanakljuc.si, type: CNAME, content: key3.strehanakljuc.si._domainkey.migadu.com }
+dmarc: { name: _dmarc.strehanakljuc.si, type: TXT, content: "v=DMARC1; p=quarantine;" }
+
+# Mail client set-up (Migadu): Thunderbird's autoconfig, Outlook's
+# autodiscover and the generic service records.
+autoconfig: { name: autoconfig.strehanakljuc.si, type: CNAME, content: autoconfig.migadu.com }
+srv-autodiscover: { name: _autodiscover._tcp.strehanakljuc.si, type: SRV, priority: 0, data: { weight: 1, port: 443, target: autodiscover.migadu.com } }
+srv-submissions: { name: _submissions._tcp.strehanakljuc.si, type: SRV, priority: 0, data: { weight: 1, port: 465, target: smtp.migadu.com } }
+srv-imaps: { name: _imaps._tcp.strehanakljuc.si, type: SRV, priority: 0, data: { weight: 1, port: 993, target: imap.migadu.com } }
+srv-pop3s: { name: _pop3s._tcp.strehanakljuc.si, type: SRV, priority: 0, data: { weight: 1, port: 995, target: pop.migadu.com } }
