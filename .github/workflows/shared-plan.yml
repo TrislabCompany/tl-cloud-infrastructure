@@ -34,7 +34,7 @@ env:
 jobs:
   tofu:
     name: tofu
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     env:
       ROOT: ${{ inputs.root }}
       KEY: ${{ inputs.key }}
@@ -413,7 +413,7 @@ jobs:
       # the plan comment (08 section 3).
       - name: Set up Infracost
         if: ${{ !cancelled() && steps.layer.outputs.mode != 'drift' && steps.plan.outcome == 'success' }}
-        uses: infracost/actions/setup@fb736a8f219195d6efdca58682069b16fe1bc280 # v4.2.0
+        uses: infracost/actions/setup@57439dfedd082925ec2ea437469312b772518f17 # v5.0.2
         with:
           api-key: ${{ secrets.INFRACOST_API_KEY }}
           version: ${{ env.INFRACOST_VERSION }}

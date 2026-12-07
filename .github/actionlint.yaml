@@ -1,0 +1,6 @@
+# actionlint 1.7.12 does not know the GitHub-hosted ubuntu-26.04 runner label yet
+# (it is offered by actions/runner-images; ubuntu-latest moves to it in 2026-11).
+# Remove this file once a released actionlint lists the label.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

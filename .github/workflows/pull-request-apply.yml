@@ -26,7 +26,7 @@ jobs:
   guard:
     name: guard
     if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/apply')
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: read
@@ -298,7 +298,7 @@ jobs:
     needs: [guard, plan-platform, apply-platform, plan-landingzones, apply-landingzones, plan-stamps, apply-stamps, plan-global, apply-global, plan-stamps-again, apply-stamps-again]
     # A comment by someone without write access, or on a fork's PR, changes no status.
     if: always() && needs.guard.outputs.authorized == 'true'
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       statuses: write
       contents: write
