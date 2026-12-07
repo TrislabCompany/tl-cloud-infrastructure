@@ -61,6 +61,25 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
 - **Rebase before `/apply`** when `main` has changed the PR's roots since its plan. After a rebase, `git diff --stat origin/main...HEAD` lists only the PR's own files; rebuild the branch rather than keep a commit that takes out what another PR now owns ([`_shared/pr.md`](.agents/skills/_shared/pr.md#update-a-pr)).
 - **Removing a root** (a stamp folder, a landing zone file) is planned with `-destroy` from `main`'s copy.
 
+## Working in c:\tl
+
+How agent sessions and subagents work across the Trislab repositories (D-49, `c:\tl\tl-product-ideas\docs\decisions\d-49-agent-work-across-repositories.md`, explained in `c:\tl\tl-product-ideas\docs\v1\agents.md#working-in-ctl`). This repository's own rules below still say how to write its code.
+
+| Topic | Rule |
+| --- | --- |
+| Sessions | One orchestrator session per roadmap step, started in `tl-product-ideas` and ended when the step's pull requests are merged. The next step starts a fresh session; its state is in `tl-product-ideas` `docs/v1/factory-handoff.yaml`, set with `handoff-set`. |
+| Orchestrator | Plans, starts workers, reviews and records. It never builds code itself, so it stays small. It offers one plan per step, with all of its pull requests, after the open questions are answered in the chat. |
+| Workers | One `builder` per pull request, in its own worktree `c:\tl\<repo>-<topic>`. It reads the target repository's `AGENTS.md` and `.claude/rules/` first, uses that repository's scripts and skills, runs the affected tests, pushes and opens the pull request. |
+| Reviews | One `reviewer` per pull request, read-only. It applies the target repository's `.claude/agents/code-reviewer.md` and `architecture-guard.md`. Where the repository has none (as here), the reviewer applies the rules of this file and `.claude/rules/`. |
+| Models | Sonnet for builders and reviewers, Haiku for searches, Opus only for the orchestrator and hard design questions. Never a `fork` subagent. |
+| Machine budget | At most two heavy runs at once: .NET integration tests, Playwright suites, image builds, `docker compose up --build`. Unit tests, lint and type checks run freely. Never repeat a run without an edit in between. |
+| Docker | This repository runs no containers locally. |
+| Worktrees | Named for their step or feature; removed when the pull request is merged or closed. `python c:/tl/tl-product-ideas/scripts/product.py worktrees` lists them and the folders left behind. |
+| Status | `python c:/tl/tl-product-ideas/scripts/product.py prs` before every summary and every "status?" answer: the live state of every open pull request, in one table. |
+| Waiting | Wait for CI with `gh pr checks <n> --watch` in the background or a monitor, never with `sleep`. |
+
+The user-level agents `builder` and `reviewer` live in `~/.claude/agents/` on each developer machine, so they load from any folder. `~/.claude/settings.json` blocks `fork`.
+
 ## Coding rules
 
 The rules for writing code are in `.claude/rules/`. Each has `paths:` front matter, so Claude Code loads it when you touch a matching file; other tools: read the rule before working in that area. Each rule says which check enforces it; the prose is what review has to catch.
