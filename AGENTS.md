@@ -70,7 +70,7 @@ How agent sessions and subagents work across the Trislab repositories (D-49, `c:
 | Sessions | One orchestrator session per roadmap step, started in `tl-product-ideas` and ended when the step's pull requests are merged. The next step starts a fresh session; its state is in `tl-product-ideas` `docs/v1/factory-handoff.yaml`, set with `handoff-set`. |
 | Orchestrator | Plans, starts workers, reviews and records. It never builds code itself, so it stays small. It offers one plan per step, with all of its pull requests, after the open questions are answered in the chat. |
 | Workers | One `builder` per pull request, in its own worktree `c:\tl\<repo>-<topic>`. It reads the target repository's `AGENTS.md` and `.claude/rules/` first, uses that repository's scripts and skills, runs the affected tests, pushes and opens the pull request. |
-| Reviews | One `reviewer` per pull request, read-only. It applies the target repository's `.claude/agents/code-reviewer.md` and `architecture-guard.md`. |
+| Reviews | One `reviewer` per pull request, read-only. It applies the target repository's `.claude/agents/code-reviewer.md` and `architecture-guard.md`. Where the repository has none (as here), the reviewer applies the rules of this file and `.claude/rules/`. |
 | Models | Sonnet for builders and reviewers, Haiku for searches, Opus only for the orchestrator and hard design questions. Never a `fork` subagent. |
 | Machine budget | At most two heavy runs at once: .NET integration tests, Playwright suites, image builds, `docker compose up --build`. Unit tests, lint and type checks run freely. Never repeat a run without an edit in between. |
 | Docker | This repository runs no containers locally. |
