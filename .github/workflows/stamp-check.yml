@@ -24,7 +24,7 @@ concurrency:
 jobs:
   folders:
     name: folders
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
     steps:
@@ -75,7 +75,7 @@ jobs:
     name: stamp-check
     needs: [folders]
     if: always()
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     permissions: {}
     steps:
       - env:
