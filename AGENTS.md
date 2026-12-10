@@ -73,6 +73,8 @@ How agent sessions and subagents work across the Trislab repositories (D-49, `c:
 4. Read them from your worktree, not from memory or another repository: each repository has its own.
 5. A rule or skill that no longer matches the code is fixed in the same pull request. If another repository has the same rule, say so in the pull request.
 
+**Before you open a pull request,** and before you push to one that is open, run this repository's own precheck in your worktree: `python .github/scripts/precheck.py`. It runs what this repository's CI runs on your changes without building or testing them, Markdown lint included. Fix every failure, also an older one in a file you touched, because CI checks the whole file. Then run this repository's tests. Anything it reports as not run, run another way or name in the pull request. When CI gains or changes a check of this kind, change the precheck in the same pull request.
+
 | Topic | Rule |
 | --- | --- |
 | Sessions | One orchestrator session per roadmap step, started in `tl-product-ideas` and ended when the step's pull requests are merged. The next step starts a fresh session; its state is in `tl-product-ideas` `docs/v1/factory-handoff.yaml`, set with `handoff-set`. |
@@ -174,6 +176,7 @@ tofu fmt -check -recursive
 python .agents/skills/_shared/check-catalog.py       # the catalog rules, as the plan runs them (needs conftest)
 python .agents/skills/_shared/check-skills.py        # every skill has its .claude/skills pointer, with the same front matter
 ruff check . && ruff format --check .                 # when a .py file changed (settings in ruff.toml)
+python .github/scripts/precheck.py                    # before a pull request: the lint jobs, on what changed
 python .github/scripts/check-pins.py                  # when .github/ changed: every uses: pinned by full SHA
 conftest verify --policy policy                       # when policy/ changed (needs conftest)
 tofu -chdir=<root> init -backend=false && tofu -chdir=<root> validate   # each changed .tf root
