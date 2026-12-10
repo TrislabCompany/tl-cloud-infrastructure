@@ -3,7 +3,7 @@ paths:
   - "platform/**/*.tf"
   - "landing-zones/**"
   - "global/**/*.tf"
-  - "stamps/**"
+  - "stamps/**"  # no stamp yet
 ---
 
 # OpenTofu roots

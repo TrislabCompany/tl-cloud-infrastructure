@@ -2,7 +2,7 @@
 paths:
   - "catalog/**"
   - "landing-zones/*.yaml"
-  - "stamps/**/stamp.yaml"
+  - "stamps/**/stamp.yaml"  # no stamp yet
   - "global/edge/records/**"
 ---
 
