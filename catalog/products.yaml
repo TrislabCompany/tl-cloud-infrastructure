@@ -86,6 +86,13 @@ tenants:
           - { name: dev, hostname: forms-dev.trislab.com }
           - { name: staging, hostname: forms-staging.trislab.com }
           - { name: production, hostname: forms.trislab.com }
+      - slug: construction
+        code: con
+        repo: trislab-saas-construction
+        template: tl-product-saas
+        maintainers: [tl-janskof]
+        state: active
+        domain: trislab.com
   - slug: astragroup
     code: ast
     state: active
