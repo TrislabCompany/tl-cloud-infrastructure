@@ -51,6 +51,7 @@ The same block starts the `AGENTS.md` of every Trislab repository, so an agent i
 
 - **Every change is a PR** to `main`. The PR's plan runs for each root it touches and posts the plan. The required checks are `plan`, `conftest`, `prowler`, `stamp-check` and `applied`.
 - **Apply before merge.** On an approved PR from a branch of this repository, a writer comments `/apply`. The roots are applied layer by layer, each in its Environment. A `devops` member approves each run, and nobody approves their own. When every root is applied, `applied` turns green and the workflow merges the PR.
+- **`global/github` is planned again at apply** with the write identity, because the plan identity can't read a repository's merge settings. It is applied only when it changes what the reviewed plan changes (`.github/scripts/same_changes.py`); otherwise re-run the PR's plan.
 - **Layer order:**
   1. `platform` (`state` → `governance` → `identity` → `management` → `connectivity`)
   2. `landingzones`

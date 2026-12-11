@@ -26,6 +26,7 @@ CHECKS = [
     ("tofu fmt", ["tofu", "fmt", "-check", "-diff", "-recursive", "-no-color"], (".tf",)),
     ("ruff check", ["ruff", "check", "."], (".py", "ruff.toml")),
     ("ruff format", ["ruff", "format", "--check", "."], (".py", "ruff.toml")),
+    ("script tests", ["python", "-m", "unittest", "discover", "-s", ".github/scripts"], (".py",)),
     ("actionlint", ["actionlint", "-no-color"], (".yml",)),
     ("action pins", ["python", ".github/scripts/check-pins.py"], (".yml",)),
     ("policy tests", ["conftest", "verify", "--no-color", "--policy", "policy"], (".rego",)),

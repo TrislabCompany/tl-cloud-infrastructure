@@ -5,6 +5,8 @@ name: Shared Apply
 # and the apply identities' federated credentials trust only this file on
 # refs/heads/main (ADR 0045). The caller passes the root and key; the
 # Environment, identity, state and passphrase come from the layer table below.
+# global/github is the exception to "applies the saved plan": it is planned
+# again with the apply identity and applied only when the changes are the same.
 #
 # The caller grants: contents read, id-token write, pull-requests write, actions read.
 
@@ -349,8 +351,33 @@ jobs:
           echo "::error::$ROOT ${KEY}: created the empty state of the new root; comment /apply again to plan and apply it"
           exit 1
 
+      - name: Plan global/github again with the apply identity
+        # GitHub shows a repository's merge settings only to a caller that may change it, so
+        # tl-github-plan reads them as off, the saved plan holds them so, and GitHub refuses the
+        # update ("no_merge_method"). A plan made here reads the real ones. It is applied only
+        # when it changes what the reviewed plan changes (08 section 4, ADR 0038).
+        id: replan
+        if: inputs.root == 'global/github'
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token }}
+          GITHUB_OWNER: ${{ github.repository_owner }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          DESTROY: ${{ steps.dir.outputs.destroy }}
+          DIR: ${{ steps.dir.outputs.path }}
+        run: |
+          args=(-input=false -no-color -out="$RUNNER_TEMP/plan/apply.tfplan")
+          if [ "$DESTROY" = true ]; then args+=(-destroy); fi
+          tofu -chdir="$DIR" plan "${args[@]}"
+          # The JSON plans hold unmasked values: never printed, and deleted right after.
+          umask 077
+          trap 'rm -f "$RUNNER_TEMP/reviewed.json" "$RUNNER_TEMP/fresh.json"' EXIT
+          tofu -chdir="$DIR" show -json "$RUNNER_TEMP/plan/tfplan" > "$RUNNER_TEMP/reviewed.json"
+          tofu -chdir="$DIR" show -json "$RUNNER_TEMP/plan/apply.tfplan" > "$RUNNER_TEMP/fresh.json"
+          python3 main/.github/scripts/same_changes.py "$RUNNER_TEMP/reviewed.json" "$RUNNER_TEMP/fresh.json"
+
       - name: tofu apply
         env:
+          PLAN_FILE: ${{ inputs.root == 'global/github' && 'apply.tfplan' || 'tfplan' }}
           # landing-zones/_root, global/edge and global/github: the github provider's token
           # (08 section 2, Provider credentials).
           GITHUB_TOKEN: ${{ steps.app.outputs.token }}
@@ -384,7 +411,7 @@ jobs:
           fi
           unset LZ_SECRETS
           set +e
-          tofu -chdir="${{ steps.dir.outputs.path }}" apply -input=false -no-color "$RUNNER_TEMP/plan/tfplan" 2>&1 | tee "$RUNNER_TEMP/apply.log"
+          tofu -chdir="${{ steps.dir.outputs.path }}" apply -input=false -no-color "$RUNNER_TEMP/plan/$PLAN_FILE" 2>&1 | tee "$RUNNER_TEMP/apply.log"
           code=${PIPESTATUS[0]}
           set -e
           if [ "$code" -ne 0 ]; then
@@ -450,12 +477,16 @@ jobs:
           SHA: ${{ steps.pr.outputs.sha }}
           NEW: ${{ steps.saved.outputs.new }}
           INIT: ${{ steps.init.outcome }}
+          REPLAN: ${{ steps.replan.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           result=$(grep -E '^(Apply complete!|Destroy complete!|Error: )' "$RUNNER_TEMP/apply.log" 2>/dev/null | head -1 || true)
           if [ "$NEW" = true ] && [ "$INIT" = success ]; then
             result="Created the empty state of the new root. Comment /apply again to plan and apply it."
             JOB_STATUS="state created"
+          fi
+          if [ "$REPLAN" = failure ]; then
+            result="The apply identity's plan failed or differs from the reviewed one. See the run, then re-run the plan."
           fi
           gh api "repos/$GH_REPO/issues/$PR/comments" --silent -F body=@- <<EOF
           ### Apply: \`$ROOT\`${KEY:+ \`$KEY\`} in \`$ENVIRONMENT\`: $JOB_STATUS

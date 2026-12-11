@@ -125,6 +125,7 @@ jobs:
       # The settings are in ruff.toml (.claude/rules/coding-python.md).
       - run: ruff check --output-format github .
       - run: ruff format --check .
+      - run: python3 -m unittest discover -s .github/scripts
 
   markdown:
     name: lint markdown
