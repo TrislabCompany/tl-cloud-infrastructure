@@ -103,6 +103,20 @@ resource "github_repository" "this" {
   # below, so the apply also turns them on in the repositories created before.
   has_issues = true
 
+  # Secret scanning and push protection, free for public repositories, which
+  # all of these are. Not ignored below, so the apply also switches them on in
+  # the repositories created before, and a repository that switches one off
+  # shows in the plan. advanced_security stays unset: GitHub refuses to set it
+  # on a public repository.
+  security_and_analysis {
+    secret_scanning {
+      status = "enabled"
+    }
+    secret_scanning_push_protection {
+      status = "enabled"
+    }
+  }
+
   # A merged PR's branch is deleted, so a PR stacked on it moves to main
   # instead of merging into a branch nothing deploys from. Set only when the
   # repository is created (ignored below, ADR 0038); a repository created
