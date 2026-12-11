@@ -98,6 +98,11 @@ resource "github_repository" "this" {
   name       = each.key
   visibility = "public"
 
+  # The app workflow opens an issue when main fails (job main-failure-issue),
+  # and the provider turns issues off unless this says otherwise. Not ignored
+  # below, so the apply also turns them on in the repositories created before.
+  has_issues = true
+
   # A merged PR's branch is deleted, so a PR stacked on it moves to main
   # instead of merging into a branch nothing deploys from. Set only when the
   # repository is created (ignored below, ADR 0038); a repository created
