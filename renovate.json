@@ -23,6 +23,12 @@
       "enabled": false
     },
     {
+      "description": "The Python that Prowler runs on (.github/workflows/pull-request-security-scan.yml) stays below 3.14 until Prowler supports 3.14; then remove this rule.",
+      "matchManagers": ["github-actions"],
+      "matchDepNames": ["python"],
+      "allowedVersions": "<3.14"
+    },
+    {
       "description": "OpenTofu itself and the providers of every root, in one PR.",
       "matchManagers": ["terraform"],
       "matchDepTypes": ["provider", "required_provider"],
