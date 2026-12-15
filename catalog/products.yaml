@@ -18,7 +18,6 @@
 #   repo        <tenant>-<website|webapp|saas>-<slug>; global/github creates it from its template.
 #               A shared service on Cloudflare Workers is <tenant>-worker-<slug>
 #   template    tl-product-website | tl-product-webapp | tl-product-saas | none
-#               (tl-template-website, the old name of tl-product-website, until every site has the new one)
 #               (none: only for a worker, until tl-template-worker exists; an empty
 #               repository with a first commit, which its team fills)
 #   maintainers GitHub user names of the team <tenant>-<slug>
@@ -37,7 +36,7 @@
 #               of the same name, with CLOUDFLARE_ACCOUNT_ID, WORKER_NAME and
 #               WORKER_URL and the secret CLOUDFLARE_API_TOKEN (Workers Scripts
 #               Write). Otherwise, Cloudflare Pages environments, for a
-#               tl-template-website repository that no stamp deploys from. global/edge creates the Pages project,
+#               tl-product-website repository that no stamp deploys from. global/edge creates the Pages project,
 #               named after the repository, and for each environment its custom
 #               hostname (the domain or one label below it), a proxied CNAME to the
 #               Pages branch of the same name (production is the project's
@@ -58,7 +57,7 @@ tenants:
       - slug: corporate-site
         code: web
         repo: trislab-website-corporate-site
-        template: tl-template-website
+        template: tl-product-website
         maintainers: [tl-janskof]
         state: active
         domain: trislab.com
@@ -68,7 +67,7 @@ tenants:
           - { name: production, hostname: trislab.com, access: public }
       - slug: dragonja
         repo: trislab-website-dragonja
-        template: tl-template-website
+        template: tl-product-website
         maintainers: [tl-janskof]
         state: active
         domain: dragonja.si
@@ -100,7 +99,7 @@ tenants:
     products:
       - slug: corporate-site
         repo: astragroup-website-corporate-site
-        template: tl-template-website
+        template: tl-product-website
         maintainers: [tl-janskof]
         state: active
         domain: astragroup.si
@@ -110,7 +109,7 @@ tenants:
           - { name: production, hostname: astragroup.si, access: public, web_analytics: true }
       - slug: strehanakljuc
         repo: astragroup-website-strehanakljuc
-        template: tl-template-website
+        template: tl-product-website
         maintainers: [tl-janskof]
         state: active
         domain: strehanakljuc.si
@@ -120,7 +119,7 @@ tenants:
           - { name: production, hostname: production.strehanakljuc.si, web_analytics: true, turnstile: true }   # strehanakljuc.si at the cutover
       - slug: fasadanakljuc
         repo: astragroup-website-fasadanakljuc
-        template: tl-template-website
+        template: tl-product-website
         maintainers: [tl-janskof]
         state: active
         domain: fasadanakljuc.si
@@ -142,7 +141,7 @@ tenants:
     products:
       - slug: corporate-site
         repo: ldistragracisce-website-corporate-site
-        template: tl-template-website
+        template: tl-product-website
         maintainers: [tl-janskof]
         state: active
         domain: ldistragracisce.si
