@@ -17,6 +17,8 @@
       "Bash(tofu -chdir=* destroy*)",
       "Bash(terraform *)",
       "Bash(gh pr merge*)",
+      "Bash(git push --force*)",
+      "Bash(git worktree remove --force*)",
       "Bash(gh pr review * --approve*)",
       "Bash(gh pr review --approve*)",
       "Bash(az * create*)",
@@ -28,6 +30,14 @@
       "Write(/stamps/**/main.tf)",
       "Edit(/stamps/**/.terraform.lock.hcl)",
       "Write(/stamps/**/.terraform.lock.hcl)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit",
+        "hooks": [{ "type": "command", "command": "python \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard_hook.py\"" }]
+      }
     ]
   }
 }
