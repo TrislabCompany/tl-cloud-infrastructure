@@ -29,7 +29,6 @@ env:
 jobs:
   prowler:
     name: prowler
-    # Not ubuntu-26.04: its Python is 3.14, and Prowler needs one below 3.14.
     runs-on: ubuntu-26.04
     permissions:
       contents: read
@@ -57,11 +56,23 @@ jobs:
           echo "Folders to scan: ${dirs:-none}"
           echo "dirs=$dirs" >> "$GITHUB_OUTPUT"
 
+      # Prowler needs a Python below 3.14, and the runner's own is 3.14. Only
+      # Prowler uses this one. renovate.json keeps it below 3.14.
+      - name: Set up Python for Prowler
+        id: python
+        if: steps.detect.outputs.dirs != ''
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          update-environment: false
+
       - name: Install Prowler and Trivy
         if: steps.detect.outputs.dirs != ''
+        env:
+          PROWLER_PYTHON: ${{ steps.python.outputs.python-path }}
         run: |
           bash .github/scripts/install-tool.sh trivy "$TRIVY_VERSION"
-          pipx install "prowler==$PROWLER_VERSION"
+          pipx install --python "$PROWLER_PYTHON" "prowler==$PROWLER_VERSION"
           python3 -c 'import yaml' 2> /dev/null || python3 -m pip install --quiet --user --break-system-packages pyyaml
 
       - name: Scan
