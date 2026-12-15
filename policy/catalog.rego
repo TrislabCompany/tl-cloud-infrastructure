@@ -68,10 +68,8 @@ schemas := {
 	"tenants": {"file": "products.yaml", "section": 9, "required": {"slug", "state", "products"}, "fields": {
 		"slug": slug, "code": `^[a-z]{2,3}$`, "state": `^(active|retired)$`, "products": "array",
 	}},
-	# tl-template-website is the old name of tl-product-website, accepted until
-	# every entry of products.yaml has the new one (tl-product-ideas D-38).
 	"products": {"file": "products.yaml", "section": 11, "required": {"slug", "repo", "template", "maintainers", "state", "domain"}, "fields": {
-		"slug": slug, "code": `^[a-z]{2,3}$`, "repo": slug, "template": `^(tl-template-website|tl-product-(website|webapp|saas)|none)$`,
+		"slug": slug, "code": `^[a-z]{2,3}$`, "repo": slug, "template": `^(tl-product-(website|webapp|saas)|none)$`,
 		"maintainers": "array", "state": `^(active|archived)$`, "archived_on": `^[0-9]{4}-[0-9]{2}-[0-9]{2}$`,
 		"domain": fqdn, "environments": "array", "forms": "boolean",
 	}},
@@ -307,8 +305,8 @@ deny contains msg if {
 }
 
 # <tenant>-<appType>-<product>, where the app type is the template's last word:
-# tl-product-website (or its old name tl-template-website), tl-product-webapp,
-# tl-product-saas.
+# tl-product-website, tl-product-webapp, tl-product-saas. The old shape
+# (repos.yaml) is normalised to products too, with its tl-template-* names.
 deny contains msg if {
 	some [t, p] in product_rows
 	is_string(p.template)
@@ -451,6 +449,8 @@ deny contains msg if {
 	some [_, p] in product_rows
 	is_array(p.environments)
 	count(p.environments) > 0
+
+	# tl-template-website only comes from the old shape (repos.yaml).
 	not [p.template, p.state] in {["tl-product-website", "active"], ["tl-template-website", "active"], ["none", "active"]}
 	msg := sprintf("catalog/products.yaml: %v has environments, which only an active tl-product-website repository or worker can have (07 section 11)", [p.repo])
 }

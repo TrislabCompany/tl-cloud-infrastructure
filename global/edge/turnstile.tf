@@ -1,7 +1,7 @@
 # A Turnstile widget for each site environment that sets turnstile: true in
 # catalog/products.yaml (ADR 0060): Cloudflare's free, cookieless challenge for
 # a form. It does nothing on its own. It acts only where a page of the site
-# embeds it with the site key (tl-template-website docs/forms.md) and the form's
+# embeds it with the site key (tl-product-website docs/forms.md) and the form's
 # endpoint checks the token with the secret (D-14). A site without a form sets
 # nothing and gets no widget.
 

@@ -54,7 +54,7 @@ today_old := object.union({"regions": regions}, object.union(ipam, {
 today_new := object.union({"regions": regions}, object.union(ipam, {
 	"tenants": [
 		{"slug": "trislab", "state": "active", "products": [{
-			"slug": "corporate-site", "code": "web", "repo": "trislab-website-corporate-site", "template": "tl-template-website",
+			"slug": "corporate-site", "code": "web", "repo": "trislab-website-corporate-site", "template": "tl-product-website",
 			"maintainers": ["tl-janskof"], "state": "active", "domain": "trislab.com", "environments": envs,
 		}]},
 		{"slug": "dragonja", "code": "dra", "state": "active", "products": []},

@@ -29,7 +29,7 @@ locals {
   # A site with a form (turnstile: true) also gets the public site key of its
   # widget, and the address of the form endpoint of the same environment once
   # the forms worker has one (workers.tf). Both are PUBLIC_, so the build puts
-  # them into the page (tl-template-website docs/forms.md).
+  # them into the page (tl-product-website docs/forms.md).
   pages_variables = merge([
     for key, e in local.pages_environments : {
       for name, value in merge(

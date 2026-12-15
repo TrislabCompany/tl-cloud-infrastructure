@@ -2,7 +2,7 @@
 # sets web_analytics: true in catalog/products.yaml (ADR 0060): cookieless
 # visit counts and the Core Web Vitals of real visitors, free. auto_install is
 # off, so the edge injects nothing: the site renders the beacon itself with the
-# token below (tl-template-website docs/analytics.md), and its CSP and privacy
+# token below (tl-product-website docs/analytics.md), and its CSP and privacy
 # policy say so. The token is public; it is in every page.
 
 locals {

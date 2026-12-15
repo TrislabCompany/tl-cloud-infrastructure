@@ -9,7 +9,7 @@ region_list := [
 	{"name": "europe-west8", "cloud": "gcp", "code": "euw8", "state": "active"},
 ]
 
-corporate_site := {"slug": "corporate-site", "code": "web", "repo": "trislab-website-corporate-site", "template": "tl-template-website", "maintainers": ["octo-anna"], "state": "active", "domain": "trislab.com"}
+corporate_site := {"slug": "corporate-site", "code": "web", "repo": "trislab-website-corporate-site", "template": "tl-product-website", "maintainers": ["octo-anna"], "state": "active", "domain": "trislab.com"}
 
 form_handler := {"slug": "form-handler", "repo": "trislab-worker-form-handler", "template": "none", "maintainers": ["octo-anna"], "state": "active", "domain": "trislab.com"}
 
@@ -775,7 +775,7 @@ test_data_group_create_and_other_groups_pass if {
 
 # A product with Cloudflare Pages environments: no code, and no stamp deploys it.
 site := {
-	"slug": "hunting", "repo": "trislab-website-hunting", "template": "tl-template-website",
+	"slug": "hunting", "repo": "trislab-website-hunting", "template": "tl-product-website",
 	"maintainers": ["octo-anna"], "state": "active", "domain": "trislab.com",
 	"environments": [
 		{"name": "dev", "hostname": "dev-hunting.trislab.com"},
@@ -794,10 +794,10 @@ test_good_site_passes if {
 	count(denied(with_site({}))) == 0
 }
 
-# site has the old name of the template; the new one passes too, and names the repository the same.
-test_a_site_may_have_the_new_template_name if {
-	count(denied(with_site({"template": "tl-product-website"}))) == 0
-	denies(with_site({"template": "tl-product-website", "repo": "trislab-site-hunting"}), "must be named trislab-website-hunting")
+# tl-template-website is the old name of tl-product-website.
+test_a_site_has_the_new_template_name if {
+	denies(with_site({"template": "tl-template-website"}), "template is tl-template-website, which is not allowed")
+	denies(with_site({"repo": "trislab-site-hunting"}), "must be named trislab-website-hunting")
 }
 
 test_a_site_may_have_one_environment if {
@@ -853,7 +853,6 @@ test_staging_can_never_be_public if {
 test_site_repository if {
 	denies(with_site({"template": "tl-product-saas", "repo": "trislab-saas-hunting"}), "has environments, which only an active tl-product-website repository or worker can have")
 	denies(with_site({"state": "archived", "archived_on": "2026-11-01"}), "has environments, which only an active tl-product-website repository or worker can have")
-	denies(with_site({"template": "tl-product-website", "state": "archived", "archived_on": "2026-11-01"}), "has environments, which only an active tl-product-website repository or worker can have")
 	pr := object.union(with_site({}), {"stamp_yaml": object.union(good.stamp_yaml, {"products-sandbox-neu/hunting": stamp("construction", "trislab-website-hunting")})})
 	denies(pr, "so no stamp may deploy from it, but stamps/products-sandbox-neu/hunting/stamp.yaml does")
 }
