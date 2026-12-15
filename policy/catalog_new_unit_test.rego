@@ -794,6 +794,12 @@ test_good_site_passes if {
 	count(denied(with_site({}))) == 0
 }
 
+# site has the old name of the template; the new one passes too, and names the repository the same.
+test_a_site_may_have_the_new_template_name if {
+	count(denied(with_site({"template": "tl-product-website"}))) == 0
+	denies(with_site({"template": "tl-product-website", "repo": "trislab-site-hunting"}), "must be named trislab-website-hunting")
+}
+
 test_a_site_may_have_one_environment if {
 	count(denied(with_site_environments([{"name": "dev", "hostname": "dev-hunting.trislab.com"}]))) == 0
 }
@@ -845,8 +851,9 @@ test_staging_can_never_be_public if {
 }
 
 test_site_repository if {
-	denies(with_site({"template": "tl-product-saas", "repo": "trislab-saas-hunting"}), "has environments, which only an active tl-template-website repository or worker can have")
-	denies(with_site({"state": "archived", "archived_on": "2026-11-01"}), "has environments, which only an active tl-template-website repository or worker can have")
+	denies(with_site({"template": "tl-product-saas", "repo": "trislab-saas-hunting"}), "has environments, which only an active tl-product-website repository or worker can have")
+	denies(with_site({"state": "archived", "archived_on": "2026-11-01"}), "has environments, which only an active tl-product-website repository or worker can have")
+	denies(with_site({"template": "tl-product-website", "state": "archived", "archived_on": "2026-11-01"}), "has environments, which only an active tl-product-website repository or worker can have")
 	pr := object.union(with_site({}), {"stamp_yaml": object.union(good.stamp_yaml, {"products-sandbox-neu/hunting": stamp("construction", "trislab-website-hunting")})})
 	denies(pr, "so no stamp may deploy from it, but stamps/products-sandbox-neu/hunting/stamp.yaml does")
 }
@@ -890,7 +897,7 @@ test_worker_hostnames if {
 }
 
 test_archived_worker_has_no_environments if {
-	denies(with_worker({"environments": worker_environments, "state": "archived", "archived_on": "2026-12-01"}), "has environments, which only an active tl-template-website repository or worker can have")
+	denies(with_worker({"environments": worker_environments, "state": "archived", "archived_on": "2026-12-01"}), "has environments, which only an active tl-product-website repository or worker can have")
 }
 
 test_forms_only_on_a_worker if {
