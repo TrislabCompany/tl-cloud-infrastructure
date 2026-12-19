@@ -36,6 +36,22 @@ resource "github_team_repository" "devops" {
   permission = "admin"
 }
 
+# The people who own the factory's gates. CODEOWNERS names this team for the gate
+# files (tl-product-ideas D-59), and GitHub ignores a code-owner team without
+# write access, so every app repository, a new one included, gets it here. An
+# owner of the organization creates the team and its members by hand, as for
+# devops.
+data "github_team" "factory_owners" {
+  slug = "factory-owners"
+}
+
+resource "github_team_repository" "factory_owners" {
+  for_each   = local.repos
+  team_id    = data.github_team.factory_owners.id
+  repository = github_repository.this[each.key].name
+  permission = "push"
+}
+
 # The team was named after the product alone, corporate-site. moved keeps the
 # team and its membership, and the apply renames the team in place to
 # trislab-corporate-site instead of destroying and creating it. The old
