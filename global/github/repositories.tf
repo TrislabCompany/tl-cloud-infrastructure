@@ -38,9 +38,16 @@ locals {
         # is the sites' form endpoint, which gets their Turnstile secrets.
         worker = contains(["none", "tl-template-worker"], p.template)
         forms  = try(p.forms, false)
+        # The v3 merge rules (below); off unless the product says so.
+        factory_rules = try(p.factory_rules, false)
       } if p.state == "active"
     }
   ]...)
+
+  # trislab-verifier, the only bypass actor of the v3 merge rules (tl-product-ideas
+  # docs/v3/cutover.md, the apps of C3.1), and the checks they require.
+  verifier_app_id = 6287762
+  factory_checks  = ["ci / ci", "acceptance / acceptance", "verify-gate / verify-gate", "merge-gate / merge-gate", "pr-title / pr-title"]
 
   # stamp.yaml by stamp folder, <lz>/<folder>.
   stamp_files = {
@@ -185,6 +192,14 @@ resource "github_repository_file" "codeowners" {
   }
 }
 
+# The rules on main. With factory_rules off (the default) a pull request needs
+# one approval and the check ci / ci. With it on, the v3 rules of tl-product-ideas
+# docs/v3/cutover.md (C3.12): the checks of the tl-platform workflows, a code
+# owner's approval and no other, the merge queue, and trislab-verifier as the
+# only bypass actor, in the mode pull_request. Turn it on only after the product's
+# adoption pull request has merged (it brings the workflows and the generated
+# CODEOWNERS); turned on before, every pull request waits for checks that do not
+# exist. Turning it off again is the way back.
 resource "github_repository_ruleset" "main" {
   for_each    = local.repos
   name        = "main"
@@ -199,21 +214,50 @@ resource "github_repository_ruleset" "main" {
     }
   }
 
+  # Only trislab-verifier (GitHub App id 6287762) may bypass, and only through
+  # a pull request: it cannot push to main directly.
+  dynamic "bypass_actors" {
+    for_each = each.value.factory_rules ? [1] : []
+    content {
+      actor_id    = local.verifier_app_id
+      actor_type  = "Integration"
+      bypass_mode = "pull_request"
+    }
+  }
+
   rules {
     deletion         = true
     non_fast_forward = true
 
     pull_request {
-      required_approving_review_count = 1
+      # With the switch on, the code owners' review is the only approval asked.
+      required_approving_review_count = each.value.factory_rules ? 0 : 1
+      require_code_owner_review       = each.value.factory_rules
     }
 
     # The job ci of the repository's ci.yml, calling the job ci of app-ci.yml
-    # (11-onboarding.md section 4.3).
+    # (11-onboarding.md section 4.3); with the switch on, also the checks of the
+    # tl-platform workflows, each as <caller job> / <called job>.
     required_status_checks {
-      required_check {
-        context        = "ci / ci"
-        integration_id = 15368 # GitHub Actions
+      dynamic "required_check" {
+        for_each = each.value.factory_rules ? local.factory_checks : ["ci / ci"]
+        content {
+          context        = required_check.value
+          integration_id = 15368 # GitHub Actions
+        }
       }
+    }
+
+    dynamic "merge_queue" {
+      for_each = each.value.factory_rules ? [1] : []
+      content {}
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = !each.value.factory_rules || each.value.template == "tl-product-saas" || each.value.template == "tl-product-webapp"
+      error_message = "factory_rules is for a product repository from tl-product-saas or tl-product-webapp, never a website or a worker (cutover C3.12)."
     }
   }
 
