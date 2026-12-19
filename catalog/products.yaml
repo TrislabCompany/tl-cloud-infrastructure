@@ -28,6 +28,13 @@
 #               with turnstile: true into its Environment of the same name, as
 #               TURNSTILE_SECRET_<REPO>, and gives each such site environment the
 #               worker's address as PUBLIC_FORMS_URL. Optional, a worker only
+#   factory_rules true switches the repository's rules on main to the v3 merge rules
+#               (global/github): the checks ci / ci, acceptance, verify-gate, merge-gate
+#               and pr-title, a code owner's approval and no other, the merge queue, and
+#               trislab-verifier as the only bypass actor. Optional, off by default;
+#               only for a product from tl-product-saas or tl-product-webapp, never a
+#               website or a worker. Turn it on only after the product's adoption pull
+#               request has merged; turn it off to go back.
 #   environments  For a worker: { name, hostname } per environment, nothing else.
 #               global/edge creates the Worker <name>-<product>-<tenant> (the
 #               repository's workflows deploy its code with wrangler) and its
