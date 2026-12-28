@@ -177,7 +177,7 @@ jobs:
           github-token: ${{ github.token }}
 
       - name: Azure sign-in
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ vars[needs.resolve.outputs.client_var] }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
@@ -273,7 +273,7 @@ jobs:
         # origin certificates into them (ADR 0026). tl-github-apply: global/github creates the
         # organization's app repositories, so its token isn't limited to this one (ADR 0038).
         if: inputs.root == 'landing-zones/_root' || inputs.root == 'global/edge' || inputs.root == 'global/github'
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ inputs.root == 'global/edge' && vars.GLOBAL_APP_ID || inputs.root == 'global/github' && vars.GH_APP_ID || vars.LZ_APP_ID }}
           private-key: ${{ inputs.root == 'global/edge' && secrets.GLOBAL_APP_KEY || inputs.root == 'global/github' && secrets.GH_APP_KEY || secrets.LZ_APP_KEY }}
