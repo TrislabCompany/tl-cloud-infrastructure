@@ -16,3 +16,6 @@ terraform.rc
 # Personal Claude Code files
 .claude/settings.local.json
 CLAUDE.local.md
+
+# Python caches of the scripts and their tests
+__pycache__/
