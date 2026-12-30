@@ -6,7 +6,7 @@
 # Workers, and the release tag ruleset. The forms worker (forms: true) also
 # gets the Turnstile secret of every site environment with turnstile: true, in
 # its Environment of the same name, so the sites' widgets and its secrets come
-# from one place (ADR 0060, D-32).
+# from one place (ADR 0060, ADR-025).
 
 locals {
   workers = {

@@ -37,7 +37,7 @@ resource "github_team_repository" "devops" {
 }
 
 # The people who own the factory's gates. CODEOWNERS names this team for the gate
-# files (tl-product-ideas D-59), and GitHub ignores a code-owner team without
+# files (tl-product-ideas ADR-034), and GitHub ignores a code-owner team without
 # write access, so every app repository, a new one included, gets it here. An
 # owner of the organization creates the team and its members by hand, as for
 # devops.

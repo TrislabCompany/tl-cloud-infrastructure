@@ -455,7 +455,7 @@ deny contains msg if {
 	msg := sprintf("catalog/products.yaml: %v has environments, which only an active tl-product-website repository or worker can have (07 section 11)", [p.repo])
 }
 
-# ---- Environments: workers on Cloudflare Workers (D-33) ----
+# ---- Environments: workers on Cloudflare Workers (ADR-025) ----
 
 # A worker's environment is only { name, hostname }. Its hostname is public:
 # browsers post forms to it from the sites, so Cloudflare Access can't stand in
@@ -468,7 +468,7 @@ deny contains msg if {
 	is_object(e)
 	extra := object.keys(e) - {"name", "hostname"}
 	count(extra) > 0
-	msg := sprintf("catalog/products.yaml: environments[%d] of the worker %v has %v; a worker's environment is only { name, hostname }, and its hostname is always public (D-33)", [i, p.repo, concat(", ", sort(extra))])
+	msg := sprintf("catalog/products.yaml: environments[%d] of the worker %v has %v; a worker's environment is only { name, hostname }, and its hostname is always public (ADR-025)", [i, p.repo, concat(", ", sort(extra))])
 }
 
 # forms: true marks the form endpoint of the sites: global/github gives it the
@@ -477,14 +477,14 @@ deny contains msg if {
 	some [_, p] in product_rows
 	p.forms == true
 	p.template != "none"
-	msg := sprintf("catalog/products.yaml: %v has forms: true, which only a worker can have (D-33)", [p.repo])
+	msg := sprintf("catalog/products.yaml: %v has forms: true, which only a worker can have (ADR-025)", [p.repo])
 }
 
 # The sites get one form endpoint per environment, so one worker at most is it.
 deny contains msg if {
 	forms := [p.repo | some [_, p] in product_rows; p.forms == true; p.state == "active"]
 	count(forms) > 1
-	msg := sprintf("catalog/products.yaml: %v all have forms: true, which at most one active worker can have (D-33)", [concat(", ", sort(forms))])
+	msg := sprintf("catalog/products.yaml: %v all have forms: true, which at most one active worker can have (ADR-025)", [concat(", ", sort(forms))])
 }
 
 # A repository deploys either to Cloudflare Pages or to stamps.
