@@ -4,7 +4,7 @@ name: Pull Request Plan
 # the checks (08 sections 2 to 4). The summary jobs `plan` and `conftest` are
 # required checks on main; they pass when there is nothing to check. Changed
 # Markdown is linted with markdownlint-cli2 and .markdownlint-cli2.jsonc, the
-# same check as tl-platform's app-ci.yml (tl-product-ideas D-40).
+# same check as tl-platform's app-ci.yml (tl-product-ideas ADR-033).
 
 on:
   pull_request:
