@@ -1,5 +1,5 @@
 // The Markdown rules the plan's `lint markdown` job checks: the same as the
-// default of tl-platform's app-ci.yml (tl-product-ideas D-40).
+// default of tl-platform's app-ci.yml (tl-product-ideas ADR-033).
 {
   "config": {
     "default": true,

@@ -132,7 +132,7 @@ resource "github_repository" "this" {
 
   # Renovate and the template update put their PRs on auto-merge: a PR merges
   # once a person approves it and the required checks pass (tl-product-ideas
-  # D-40). Set, like delete_branch_on_merge, only when the repository is
+  # ADR-023). Set, like delete_branch_on_merge, only when the repository is
   # created; a repository created before it was switched on by hand once.
   allow_auto_merge = true
 

@@ -1,4 +1,4 @@
-# The workers of catalog/products.yaml with environments (D-33): shared
+# The workers of catalog/products.yaml with environments (ADR-025): shared
 # services on Cloudflare Workers, such as the form handler of the sites. For
 # each environment this root creates the Worker, named
 # <environment>-<product>-<tenant>, and its hostname as a Workers Custom
