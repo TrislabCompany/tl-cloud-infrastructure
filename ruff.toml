@@ -2,6 +2,8 @@
 # The plan workflow runs `ruff check` and `ruff format --check` when a .py file changes.
 line-length = 120
 target-version = "py311"
+# Generated copies from tl-product-ideas (the factory core): linted and tested at their source, never edited here.
+extend-exclude = [".factory", ".claude/hooks"]
 
 [lint]
 # pycodestyle, pyflakes, import order, bugbear.
