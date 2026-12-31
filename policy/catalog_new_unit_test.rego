@@ -905,6 +905,11 @@ test_forms_only_on_a_worker if {
 	count(denied(with_site({"forms": false}))) == 0
 }
 
+test_factory_rules_is_a_boolean if {
+	count(denied(trislab_with([corporate_site, object.union(construction_product, {"factory_rules": true})]))) == 0
+	denies(trislab_with([corporate_site, object.union(construction_product, {"factory_rules": "yes"})]), "factory_rules is yes, which is not allowed")
+}
+
 test_one_forms_worker_at_most if {
 	pdf := object.union(form_handler, {"slug": "pdf", "repo": "trislab-worker-pdf", "forms": true})
 	denies(trislab_with([corporate_site, construction_product, object.union(form_handler, {"forms": true}), pdf]), "trislab-worker-form-handler, trislab-worker-pdf all have forms: true, which at most one active worker can have")
