@@ -71,7 +71,7 @@ schemas := {
 	"products": {"file": "products.yaml", "section": 11, "required": {"slug", "repo", "template", "maintainers", "state", "domain"}, "fields": {
 		"slug": slug, "code": `^[a-z]{2,3}$`, "repo": slug, "template": `^(tl-product-(website|webapp|saas)|none)$`,
 		"maintainers": "array", "state": `^(active|archived)$`, "archived_on": `^[0-9]{4}-[0-9]{2}-[0-9]{2}$`,
-		"domain": fqdn, "environments": "array", "forms": "boolean",
+		"domain": fqdn, "environments": "array", "forms": "boolean", "factory_rules": "boolean",
 	}},
 	"owners": {"file": "owners.yaml", "section": 9, "required": {"slug", "kind", "code", "state"}, "fields": {
 		"slug": slug, "kind": `^(customer|product)$`, "code": `^[a-z]{2,3}$`, "state": `^(active|retired)$`,
