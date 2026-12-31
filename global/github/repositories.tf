@@ -250,7 +250,11 @@ resource "github_repository_ruleset" "main" {
 
     dynamic "merge_queue" {
       for_each = each.value.factory_rules ? [1] : []
-      content {}
+      content {
+        # One commit per pull request, titled by it, as release-please reads it.
+        # The provider's default would make a merge commit.
+        merge_method = "SQUASH"
+      }
     }
   }
 

@@ -100,6 +100,7 @@ tenants:
         maintainers: [tl-janskof]
         state: active
         domain: trislab.com
+        factory_rules: true
   - slug: astragroup
     code: ast
     state: active
