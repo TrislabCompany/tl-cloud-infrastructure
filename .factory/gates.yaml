@@ -1,0 +1,7 @@
+# The paths that a person owns. .github/CODEOWNERS is generated from this list:
+# `python .factory/factory.py gates --write`. A pull request that touches one of them waits for the team, and only a person
+# changes this file, because it is itself a gate file.
+team: devops
+owned:
+  # Every file: a change here reaches live environments.
+  - {path: "**", kind: gate, why: "the platform team approves every change of the live environments, their policies and checks"}
