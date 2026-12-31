@@ -23,7 +23,38 @@ def issues_on(merge):
     )
 
 
+ACTORS = [{"actor_id": 1, "actor_type": "Integration", "bypass_mode": "pull_request"}]
+
+
+def ruleset(actors_before, queue_before, actions=("update",), actors_after=ACTORS):
+    """A ruleset that gets a merge queue and bypass actors, as one identity reads it."""
+    change = {
+        "actions": list(actions),
+        "before": {"bypass_actors": actors_before, "queue": queue_before, "etag": "one"},
+        "after": {"bypass_actors": actors_after, "queue": True},
+        "after_unknown": {"etag": True},
+    }
+    if actions == ("no-op",):
+        change["after"] = dict(change["before"])
+        change["after_unknown"] = {}
+    return {"address": 'github_repository_ruleset.main["a"]', "type": "github_repository_ruleset", "change": change}
+
+
 class SameChanges(unittest.TestCase):
+    def test_bypass_actors_already_in_place_are_no_change(self):
+        reviewed = plan(ruleset([], False))
+        self.assertEqual(differences(reviewed, plan(ruleset(ACTORS, False))), [])
+        unapplied = differences(reviewed, plan(ruleset(ACTORS, True, ("no-op",))))
+        self.assertIn("reviewed plan only", unapplied[0])
+        only_actors = plan(ruleset([], True))
+        self.assertEqual(differences(only_actors, plan(ruleset(ACTORS, True, ("no-op",)))), [])
+
+    def test_other_bypass_actors_differ(self):
+        others = [{**ACTORS[0], "actor_id": 2}]
+        fresh = plan(ruleset(others, False))
+        self.assertIn("bypass_actors", differences(plan(ruleset([], False)), fresh)[0])
+        self.assertTrue(differences(plan(ruleset([], True)), plan(ruleset(others, True, ("no-op",), others))))
+
     def test_unchanged_attributes_may_differ_by_identity(self):
         self.assertEqual(differences(plan(issues_on(False)), plan(issues_on(True))), [])
 
