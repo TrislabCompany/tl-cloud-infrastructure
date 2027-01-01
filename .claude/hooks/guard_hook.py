@@ -851,6 +851,7 @@ def outside_writes(role, path):
 MERGE_MUTATION = re.compile(r"\b(?:mergePullRequest|enqueuePullRequest|enablePullRequestAutoMerge|mergeBranch"
                             r"|updateRefs?|createCommitOnBranch)\b")
 TAG_MUTATION = re.compile(r"\b(?:create|update|delete)Release\b|\bdeleteRef\b|refs/tags/")  # only in a mutation
+GRAPHQL = re.compile(r"(?:https?:/+[^/]+(?:/api)?)?/?graphql", re.I)  # the address may be written in full
 MERGE_API = re.compile(r"(?:^|/)(?:pulls/[^/\s]+/merge|merges|git/refs/heads/main)$")
 TAG_API = re.compile(r"(?:^|/)(?:releases(?:/\d+)?|git/tags)$|git/refs/tags/")
 FILE_API = re.compile(r"(?:^|/)contents/")  # writes a commit, on main when no branch is named
@@ -889,8 +890,34 @@ def _may_be_main(ends, fields, files):
                             for b in named)
 
 
+def _api_words(args):
+    """The words of a `gh api` call as gh's own option parser reads them: ({option: its values}, the plain words). Short
+    options may be grouped, as in -iXPUT, and the value of an option is never taken for an option."""
+    values, plain, words = {}, [], iter(args)
+    for a in words:
+        redirect = re.match(r"\d*[<>]+(.*)", a, re.S)
+        if redirect:
+            if not redirect.group(1):
+                next(words, None)
+        elif a.startswith("--"):
+            name, eq, value = a.partition("=")
+            if name in API_VALUES:
+                values.setdefault(name, []).append(value if eq else next(words, ""))
+        elif a.startswith("-") and len(a) > 1:
+            for k, letter in enumerate(a[1:], 2):
+                if "-" + letter in API_VALUES:  # the rest of the word, or the next one, is its value
+                    values.setdefault("-" + letter, []).append(a[k:].removeprefix("=") if a[k:] else next(words, ""))
+                    break
+        else:
+            plain.append(re.split(r"[<>]", a)[0])
+    return values, plain
+
+
 def merges_or_tags(cmd, base="."):
-    """"merge" or "tag" when a `gh` command does by itself what only the factory's commands may, else None."""
+    """"merge" or "tag" when a `gh` command does by itself what only the factory's commands may, else None. A merge
+    anywhere in cmd wins over a tag. It reads what a command spells out: a shell variable, a `gh` alias or `curl` gets past
+    it, so GitHub's branch rules are what keeps `main`."""
+    tag = None
     for words in simple_commands(cmd):
         for i, w in enumerate(words):
             args = words[i + 1:]
@@ -900,13 +927,15 @@ def merges_or_tags(cmd, base="."):
             if said[:2] == ["pr", "merge"]:
                 return "merge"
             if said[:1] == ["release"] and said[1:2] and said[1] in ("create", "new", "edit", "delete", "upload"):
-                return "tag"
+                tag = "tag"
             if "api" not in args:
                 continue
-            fields = _options(args, "-f", "-F", "--field", "--raw-field")
-            files = [_file_text(p, cmd, base) for p in _options(args, "--input")]
-            methods = [m.upper() for m in _options(args, "-X", "--method")]
-            if "graphql" in args:
+            values, ends = _api_words(args)
+            fields = [v for name in ("-f", "-F", "--field", "--raw-field") for v in values.get(name, [])]
+            files = [_file_text(p, cmd, base) for p in values.get("--input", [])]
+            methods = [m.upper() for name in ("-X", "--method") for m in values.get(name, [])]
+            paths = [re.sub("/{2,}", "/", urllib.parse.unquote(re.split(r"[?#]", a)[0])).rstrip("/") for a in ends]
+            if any(GRAPHQL.fullmatch(a) for a in paths):
                 texts = [f.partition("=")[2] for f in fields if f.startswith("query=")]
                 texts = [_file_text(t[1:], cmd, base) if t.startswith("@") else t for t in texts] + [_query(t) for t in files]
                 # a query that cannot be read, from a file or a variable, may be one of these
@@ -914,18 +943,16 @@ def merges_or_tags(cmd, base="."):
                     return "merge"
                 if any(re.search(r"\bmutation\b", t) for t in texts) \
                         and any(TAG_MUTATION.search(t) for t in [*texts, *fields]):
-                    return "tag"
-            elif methods[-1] != "GET" if methods else fields or files:  # a call that writes
-                ends = _plain_words(args, API_VALUES)
-                paths = [re.sub("/{2,}", "/", urllib.parse.unquote(re.split(r"[?#]", a)[0])).rstrip("/") for a in ends]
+                    tag = "tag"
+            elif any(m != "GET" for m in methods) if methods else fields or files:  # a call that writes
                 if any(MERGE_API.search(a) for a in paths) \
                         or any(FILE_API.search(a) for a in paths) and _may_be_main(ends, fields, files):
                     return "merge"
                 sent = fields + [t if t is not None else "refs/tags/ unread" for t in files]
                 if any(TAG_API.search(a) for a in paths) \
                         or any("git/refs" in a for a in paths) and any("refs/tags/" in f for f in sent):
-                    return "tag"
-    return None
+                    tag = "tag"
+    return tag
 
 
 def factory_command(cmd):
@@ -985,7 +1012,8 @@ def decide(call, slots_held=None, public_check=None):
                     "<module>/v<x.y.z>` checks it and makes it.")
         caller = call.get("agent_type")
         by_hand = merges_or_tags(cmd, _base(cmd, cwd))
-        if by_hand and (caller or acts_as_app(where)):
+        # a merge in any form is refused in every session; a tag only for a role or the factory app
+        if by_hand == "merge" or by_hand and (caller or acts_as_app(where)):
             return ("An agent never merges by itself: `python .factory/factory.py merge <pr>` hands it to the merge queue."
                     if by_hand == "merge" else
                     "An agent never makes a tag or a release by itself: `factory release` or `factory tag` do.")
