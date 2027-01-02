@@ -8,7 +8,7 @@ Everything the platform runs is described in files here. Nothing is changed by h
 
 | You need | What you get |
 | --- | --- |
-| A repository for a new product | The repository made from its starter, with its team and rules |
+| A repository for a new product | The repository made from its starter, with its team, rules and alerts about vulnerable packages. A product app's released versions cannot be moved or deleted |
 | A website | Hosting on Cloudflare, with its environments and addresses; test environments are closed to outsiders |
 | An environment for an app | Its own space to run in, with development, test or production rules |
 | A web address | A domain or subdomain, its records and certificate |
